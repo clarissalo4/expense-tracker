@@ -615,12 +615,23 @@
       .sc-row .fl{ margin-bottom:0; }
       .sc-row select{ flex:1 1 200px; border-radius:14px; background:var(--surface2); border-color:transparent; padding:9px 13px; }
       .sc-row select:focus{ background:var(--surface); }
+      .sc-row input{ flex:1 1 200px; border-radius:14px; background:var(--surface2); border-color:transparent; padding:9px 13px; }
+      .sc-row input:focus{ background:var(--surface); }
       .sc-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
       .sc-actions button{ background:var(--surface2); padding:9px 18px; }
       .sc-actions .primary{ padding:9px 20px; }
       .sc-steps{ margin:12px 0 0; padding-left:20px; }
       .sc-steps li{ margin:7px 0; }
       @media (max-width:640px){ .sc-table th{ white-space:normal; } }
+      /* ===== 第一頁捷徑卡（放喺紀錄列表之後，唔推擠工具列） ===== */
+      .sc-home{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:20px; }
+      .sc-home .sc-home-main{ flex:1; min-width:220px; }
+      .sc-home h2{ font-size:19px; font-weight:700; letter-spacing:-.015em; margin-bottom:4px; }
+      .sc-home .hint{ margin:0; }
+      .sc-home .sc-home-act{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .sc-home #btnScQuick{ padding:11px 22px; font-size:15px; display:inline-flex; align-items:center; gap:8px; }
+      .sc-home #btnScSteps{ background:transparent; color:var(--accent); padding:9px 10px; font-size:13.5px; }
+      @media (max-width:640px){ .sc-home #btnScQuick{ flex:1; justify-content:center; } }
     </style>
   </head>
   <body>
@@ -685,6 +696,17 @@
           <div id="listHost"></div>
           <div class="more-row"><button type="button" id="btnMore" style="display:none">顯示更多</button></div>
         </main>
+
+      <section class="panel sc-home" aria-label="捷徑自動入帳快速設定">
+        <div class="sc-home-main">
+          <h2>捷徑自動入帳</h2>
+          <p class="hint">iPhone 付款即入帳，唔使再開 App 慢慢打。第一次撳個掣就會即刻用返而家呢頁嘅網址複製成條捷徑網址，再直接跳去「捷徑」App 嘅自動化分頁，你喺嗰邊新增一個「交易」自動化，將網址貼落「打開 URL」就得。</p>
+        </div>
+        <div class="sc-home-act">
+          <button type="button" class="primary" id="btnScQuick"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>一鍵複製網址＋開捷徑 App</button>
+          <button type="button" id="btnScSteps">睇詳細設定步驟</button>
+        </div>
+      </section>
     </div>
 
     <div id="view-wallet" class="view">
@@ -817,7 +839,7 @@
             </ol>
           </section>
 
-      <section class="panel reveal" aria-label="捷徑自動入帳">
+      <section class="panel reveal" id="scPanel" aria-label="捷徑自動入帳">
             <h2>捷徑自動入帳（付款即入帳）</h2>
             <p class="hint">俾 iOS 捷徑用：付款嗰陣捷徑自動開呢個網站，並喺網址後面帶住金額同商家資料，網站一開就<strong style="color:var(--ink)">即刻入帳，唔使再撳確認</strong>。入完帳頂部會出通知，撳「撤銷」可以即刻拎返走，撳「修改」可以改返啱。同一筆重複開嚟都唔會入兩次（靠下面嘅 <code>id</code> 同埋入完自動清走網址參數）。</p>
             <table class="sc-table" aria-label="URL 參數說明">
@@ -829,6 +851,11 @@
               <tr><th><code>date</code></th><td>日期 <code>YYYY-MM-DD</code>，冇填用而家時間</td></tr>
               <tr><th><code>id</code></th><td>每筆獨有嘅編號（建議用捷徑嘅交易日期時間），用嚟防止同一筆重複入帳</td></tr>
             </table>
+            <div class="sc-row">
+              <label class="fl" for="scBaseInput">你記帳網站嘅網址（預設用而家呢頁，唔使填）</label>
+              <input type="url" id="scBaseInput" placeholder="https://…" inputmode="url" autocomplete="off" aria-label="你記帳網站嘅網址" />
+            </div>
+            <p class="hint" style="margin-top:6px">預設已經用返而家呢頁嘅網址，第一次撳第一頁個掣就會即刻複製成條捷徑網址，唔使先嚟填。除非你想用第二個網址，先至需要改呢格；改咗會存喺呢部機，之後個掣會用你改嗰個。</p>
             <div class="sc-row">
               <label class="fl" for="scAccSel">捷徑預設帳戶（網址冇帶 acc 嗰陣用）</label>
               <select id="scAccSel" aria-label="捷徑預設帳戶"></select>
@@ -842,7 +869,8 @@
             <div class="io-msg" id="scMsg" role="status"></div>
             <p class="hint" style="margin-top:12px"><strong style="color:var(--ink)">iPhone 設定（iOS 17 或以上）：</strong></p>
             <ol class="sc-steps">
-              <li>開「捷徑」App，撳下面「自動化」，再撳「＋」新增自動化。</li>
+              <li>第一頁撳「一鍵複製網址＋開捷徑 App」：會即刻複製成條捷徑網址（預設用而家呢頁嘅網址），再直接跳去「捷徑」App 嘅自動化分頁。</li>
+              <li>喺自動化分頁撳「＋」新增自動化。</li>
               <li>揀「交易」（Wallet），揀你用開嗰張卡，執行方式揀「立即執行」，唔好揀「執行前詢問」。</li>
               <li>撳「新增空白自動化」，加入「打開 URL」動作。</li>
               <li>URL 嗰格先貼上你記帳網站條網址，再接住上面複製嗰段參數；將【金額】換做交易變數嘅「金額」、【商家名稱】換做「名稱」、【交易日期時間】換做交易日期時間（格式 yyyyMMddHHmmss）。</li>
@@ -4032,6 +4060,41 @@ initAi();
               showToast(sel.value ? "捷徑預設帳戶已設做：" + sel.value : "捷徑預設帳戶已清除");
             });
           }
+          /* 網站網址：預設用而家呢頁嘅網址，第一次撳掣就用到；用戶改過先用存喺本機嗰個 */
+          var BASE_LS = "jizhang.shortcutBase.v1";
+          function currentBase(){
+            var u = "";
+            try{ u = (window.location.href || "").trim(); }catch(e){}
+            return u.split("#")[0].split("?")[0].trim();
+          }
+          function getBase(){
+            var b = "";
+            try{ b = (localStorage.getItem(BASE_LS) || "").trim(); }catch(e){}
+            b = b.split("#")[0].split("?")[0].trim();
+            return b || currentBase();
+          }
+          var baseInput = $("scBaseInput");
+          if(baseInput){
+            baseInput.value = getBase();
+            baseInput.addEventListener("change", function(){
+              var v = baseInput.value.split("#")[0].split("?")[0].trim();
+              var msg = $("scMsg");
+              if(!v){
+                try{ localStorage.removeItem(BASE_LS); }catch(e){}
+                baseInput.value = currentBase();
+                if(msg){ msg.textContent = "已清除自訂網址，改返用而家呢頁嘅網址。"; msg.className = "io-msg ok"; }
+                return;
+              }
+              if(!/^https?:\/\//i.test(v)){
+                if(msg){ msg.textContent = "網址要以 https:// 開頭，請檢查後再填。"; msg.className = "io-msg err"; }
+                return;
+              }
+              try{ localStorage.setItem(BASE_LS, v); }catch(e){}
+              baseInput.value = v;
+              if(msg){ msg.textContent = "已儲存網站網址。第一頁撳「一鍵複製網址＋開捷徑 App」就會複製成條捷徑網址。"; msg.className = "io-msg ok"; }
+              showToast("已儲存網站網址");
+            });
+          }
           buildTemplate();
           var btnCopy = $("btnScCopy");
           if(btnCopy) btnCopy.addEventListener("click", function(){
@@ -4063,6 +4126,53 @@ initAi();
             var bookTab = document.querySelector('.tabbar .tab[data-view="view-book"]');
             if(bookTab) bookTab.click();
             window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          /* 第一頁一鍵掣：第一次撳就即刻複製成條捷徑網址（預設用而家呢頁網址＋參數模板）→ 直入捷徑 App 自動化分頁 */
+          var btnQuick = $("btnScQuick");
+          if(btnQuick) btnQuick.addEventListener("click", function(){
+            buildTemplate();
+            var tplBox = $("scTemplate");
+            var tpl = tplBox ? tplBox.value : "?add=1&amount=【金額】&note=【商家名稱】&id=【交易日期時間】";
+            var base = getBase();
+            if(!base){
+              showToast("攞唔到呢頁網址，請重新整理再試");
+              return;
+            }
+            var full = base + tpl;
+            function openApp(){
+              showToast("已複製捷徑網址，而家去自動化分頁：撳「＋」新增「交易」自動化，貼落「打開 URL」就得");
+              var a = document.createElement("a");
+              a.href = "shortcuts://automation";
+              a.style.display = "none";
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(function(){ a.remove(); }, 600);
+            }
+            function fallbackCopy(){
+              var ta = document.createElement("textarea");
+              ta.value = full;
+              ta.setAttribute("readonly", "");
+              ta.style.position = "fixed"; ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              var ok = false;
+              try{ ok = document.execCommand("copy"); }catch(e){}
+              ta.remove();
+              if(ok) openApp();
+              else showToast("複製失敗：去「更多 → 捷徑自動入帳」長按參數自己複製");
+            }
+            if(navigator.clipboard && navigator.clipboard.writeText){
+              navigator.clipboard.writeText(full).then(function(){ setTimeout(openApp, 350); }, function(){ fallbackCopy(); });
+            } else fallbackCopy();
+          });
+          var btnSteps = $("btnScSteps");
+          if(btnSteps) btnSteps.addEventListener("click", function(){
+            var moreTab = document.querySelector('.tabbar .tab[data-view="view-more"]');
+            if(moreTab) moreTab.click();
+            setTimeout(function(){
+              var panel = $("scPanel");
+              if(panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+            }, 80);
           });
         }
 
