@@ -588,6 +588,40 @@
       .pv-foot .act{ margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
       .pv-card button.pv-del{ color:var(--red); }
     </style>
+    <style id="shortcut-style">
+      /* ===== 捷徑自動入帳（URL 參數） ===== */
+      .auto-banner{ border-radius:var(--radius); padding:16px 18px; margin:14px 0 4px; box-shadow:var(--shadow);
+        display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; animation:cardIn .5s cubic-bezier(.22,1,.36,1) both; }
+      .auto-banner.ok{ background:var(--green-bg); }
+      .auto-banner.err{ background:var(--red-bg); }
+      .auto-banner.info{ background:var(--surface); }
+      .auto-banner .ab-main{ flex:1; min-width:200px; }
+      .auto-banner .ab-t{ font-weight:700; font-size:15.5px; }
+      .auto-banner .ab-d{ font-size:13.5px; color:var(--ink); margin-top:2px; font-variant-numeric:tabular-nums; }
+      .auto-banner .ab-warn{ font-size:12.5px; color:var(--amber); margin-top:3px; font-weight:600; }
+      .auto-banner .ab-act{ display:flex; gap:8px; flex:none; flex-wrap:wrap; }
+      .auto-banner .ab-act button{ background:var(--surface); padding:7px 15px; font-size:13.5px; }
+      .auto-banner .ab-act button.primary{ background:var(--accent); color:var(--accent-ink); }
+      /* ===== 捷徑設定面板 ===== */
+      .sc-table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:13.5px; }
+      .sc-table th,.sc-table td{ text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+      .sc-table th{ color:var(--muted); font-weight:600; white-space:nowrap; }
+      .sc-table td code{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; background:var(--surface2); border-radius:6px; padding:1px 6px; }
+      .sc-table tr:last-child th,.sc-table tr:last-child td{ border-bottom:none; }
+      .sc-template{ width:100%; margin-top:10px; border-radius:14px; background:var(--surface2); border:1px solid var(--line);
+        padding:11px 13px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; line-height:1.55;
+        word-break:break-all; resize:none; color:var(--ink); }
+      .sc-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; }
+      .sc-row .fl{ margin-bottom:0; }
+      .sc-row select{ flex:1 1 200px; border-radius:14px; background:var(--surface2); border-color:transparent; padding:9px 13px; }
+      .sc-row select:focus{ background:var(--surface); }
+      .sc-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+      .sc-actions button{ background:var(--surface2); padding:9px 18px; }
+      .sc-actions .primary{ padding:9px 20px; }
+      .sc-steps{ margin:12px 0 0; padding-left:20px; }
+      .sc-steps li{ margin:7px 0; }
+      @media (max-width:640px){ .sc-table th{ white-space:normal; } }
+    </style>
   </head>
   <body>
     <header class="topbar">
@@ -607,6 +641,7 @@
     </header>
 
     <div class="wrap">
+      <div id="autoBanner" style="display:none"></div>
       <div id="view-book" class="view active">
       <section class="hero">
         <h1>錢去咗邊，<br />一眼睇晒。</h1>
@@ -780,6 +815,40 @@
               <li>揀「安裝應用程式」或者「加到主畫面」。</li>
               <li>撳「安裝／加入」，主畫面就會多咗個「記帳本」圖示。</li>
             </ol>
+          </section>
+
+      <section class="panel reveal" aria-label="捷徑自動入帳">
+            <h2>捷徑自動入帳（付款即入帳）</h2>
+            <p class="hint">俾 iOS 捷徑用：付款嗰陣捷徑自動開呢個網站，並喺網址後面帶住金額同商家資料，網站一開就<strong style="color:var(--ink)">即刻入帳，唔使再撳確認</strong>。入完帳頂部會出通知，撳「撤銷」可以即刻拎返走，撳「修改」可以改返啱。同一筆重複開嚟都唔會入兩次（靠下面嘅 <code>id</code> 同埋入完自動清走網址參數）。</p>
+            <table class="sc-table" aria-label="URL 參數說明">
+              <tr><th><code>amount</code>（必填）</th><td>金額，例如 <code>50</code> 或 <code>12.50</code></td></tr>
+              <tr><th><code>note</code></th><td>商家名／備註，例如 <code>漢堡</code>；冇填類別嗰陣會用佢嚟估類別</td></tr>
+              <tr><th><code>acc</code></th><td>帳戶名，例如 <code>中銀</code>；未有呢個帳戶會自動新增。冇填就用下面嘅捷徑預設帳戶，再冇就用最近入帳嗰個帳戶</td></tr>
+              <tr><th><code>cat</code></th><td>類別，例如 <code>飲食</code>；冇填會按備註自動估</td></tr>
+              <tr><th><code>type</code></th><td><code>expense</code>（預設）／<code>income</code>／<code>transfer</code>（轉帳要再加 <code>to</code> 填轉入帳戶）</td></tr>
+              <tr><th><code>date</code></th><td>日期 <code>YYYY-MM-DD</code>，冇填用而家時間</td></tr>
+              <tr><th><code>id</code></th><td>每筆獨有嘅編號（建議用捷徑嘅交易日期時間），用嚟防止同一筆重複入帳</td></tr>
+            </table>
+            <div class="sc-row">
+              <label class="fl" for="scAccSel">捷徑預設帳戶（網址冇帶 acc 嗰陣用）</label>
+              <select id="scAccSel" aria-label="捷徑預設帳戶"></select>
+            </div>
+            <label class="fl" for="scTemplate" style="margin-top:14px">接喺你網站網址後面嘅參數（【】入面換做捷徑嘅交易變數）</label>
+            <textarea class="sc-template" id="scTemplate" rows="3" readonly></textarea>
+            <div class="sc-actions">
+              <button type="button" class="primary" id="btnScCopy">複製參數</button>
+              <button type="button" id="btnScTest">試入一筆 HK$1 測試</button>
+            </div>
+            <div class="io-msg" id="scMsg" role="status"></div>
+            <p class="hint" style="margin-top:12px"><strong style="color:var(--ink)">iPhone 設定（iOS 17 或以上）：</strong></p>
+            <ol class="sc-steps">
+              <li>開「捷徑」App，撳下面「自動化」，再撳「＋」新增自動化。</li>
+              <li>揀「交易」（Wallet），揀你用開嗰張卡，執行方式揀「立即執行」，唔好揀「執行前詢問」。</li>
+              <li>撳「新增空白自動化」，加入「打開 URL」動作。</li>
+              <li>URL 嗰格先貼上你記帳網站條網址，再接住上面複製嗰段參數；將【金額】換做交易變數嘅「金額」、【商家名稱】換做「名稱」、【交易日期時間】換做交易日期時間（格式 yyyyMMddHHmmss）。</li>
+              <li>撳「完成」。之後你用嗰張卡感應付款，捷徑會自動開網站直接入帳。</li>
+            </ol>
+            <p class="hint" style="margin-top:10px">限制：只捉到設定之後嘅交易，舊紀錄補唔返；感應付款最穩，App 內或者網上付款未必每次觸發到。金額會按你而家嘅記帳貨幣入帳，唔做匯率換算；入錯咗隨時喺通知撳「撤銷」，或者喺紀錄度撳「修改」改返。</p>
           </section>
 
       <section class="panel reveal" aria-label="貨幣設定">
@@ -3715,6 +3784,290 @@ initAi();
         }
         var fxTabs = document.querySelectorAll('.tabbar .tab[data-view="view-fx"]');
         for(var i=0;i<fxTabs.length;i++) fxTabs[i].addEventListener("click", openFx);
+      })();
+    </script>
+
+    <script>
+      /* ===== 捷徑自動入帳（URL 參數版） =====
+         iOS 捷徑（Wallet「交易」自動化）付款後打開：網站網址 + ?add=1&amount=金額&note=商家&acc=帳戶&id=交易編號
+         網站一開就直接入帳，唔經預覽／確認；入完頂部出通知，可以即刻撤銷或修改。
+         防重複：(1) 帶 id 嘅交易編號記喺 localStorage，開多次都只入一次；
+                 (2) 入完即刻用 replaceState 清走網址參數，重新整理唔會再入；
+                 (3) 冇 id 嗰陣，90 秒內一模一樣嘅一筆當重複擋住（測試掣唔受呢條限制）。
+         紀錄同其他資料一樣只存本機 localStorage。 */
+      (function(){
+        "use strict";
+        function $(id){ return document.getElementById(id); }
+        var IDS_LS = "jizhang.shortcutIds.v1";
+        var LAST_LS = "jizhang.shortcutLast.v1";
+        var ACC_LS2 = "jizhang.shortcutAcc.v1";
+        var lastAuto = null;   /* {id, txid} 俾撤銷用 */
+
+        /* ---------- 類別估計（同 AI 入帳 chatbox 同一套關鍵字，呢度自己帶一份） ---------- */
+        var KW = [
+          ["醫療", ["睇醫生","醫生","藥房","診所","牙醫","眼科","醫院","藥"]],
+          ["交通", ["搭車","巴士","地鐵","的士","小巴","電車","渡輪","八達通","增值","車費","交通","停車","uber","mtr","taxi"]],
+          ["通信", ["電話費","電話","上台","寬頻","數據","電訊"]],
+          ["服飾", ["買衫","衫","褲","鞋","外套","裙","衣物"]],
+          ["美容", ["剪髮","髮型屋","美容","化妝品","護膚"]],
+          ["教育", ["學費","補習","課程","書局","文具"]],
+          ["居住", ["租金","電費","水費","管理費","煤氣費"]],
+          ["娛樂", ["電影","遊戲","演唱會","唱k","門票","netflix","spotify"]],
+          ["禮物", ["禮物"]],
+          ["旅遊", ["機票","酒店","旅行","airbnb"]],
+          ["飲食", ["漢堡","午餐","晚餐","早餐","宵夜","lunch","dinner","breakfast","食","餐","飯","麵","粉麵","咖啡","奶茶","茶餐廳","飲品","零食","包","mcdonald","starbucks","壽司","拉麵"]],
+          ["日常", ["超市","日用品","雜貨","紙巾","便利店","7-eleven","百佳","惠康","aeon"]]
+        ];
+        var INC_WORDS2 = ["出糧","工資","薪金","月薪","獎金","花紅","bonus","兼職","零用","收錢","收款","入錢","入賬","退款","退錢","利息","股息","人工","salary","payday"];
+        function guessCat2(text, type){
+          var t = String(text || "").toLowerCase();
+          if(type === 1){
+            var iw = [["工資",["出糧","工資","薪金","月薪","人工","salary"]],["獎金",["獎金","花紅","bonus"]],["兼職",["兼職","part-time"]],["入錢",["入錢","利息","股息"]],["零用",["零用"]],["收錢",["收錢","收款","退款","退錢"]]];
+            for(var i=0;i<iw.length;i++) for(var j=0;j<iw[i][1].length;j++) if(t.indexOf(iw[i][1][j])>-1) return iw[i][0];
+            return "收錢";
+          }
+          for(var a=0;a<KW.length;a++) for(var b=0;b<KW[a][1].length;b++) if(t.indexOf(KW[a][1][b].toLowerCase())>-1) return KW[a][0];
+          return "日常";
+        }
+
+        /* ---------- 通知橫額 ---------- */
+        function hideBanner(){ var b = $("autoBanner"); if(b){ b.style.display = "none"; b.innerHTML = ""; } }
+        function showBanner(kind, title, detail, warn, withUndo){
+          var b = $("autoBanner"); if(!b) return;
+          b.className = "auto-banner " + kind;
+          var html = '<div class="ab-main"><div class="ab-t">' + esc(title) + '</div>' +
+            (detail ? '<div class="ab-d">' + esc(detail) + '</div>' : "") +
+            (warn ? '<div class="ab-warn">' + esc(warn) + '</div>' : "") + '</div>' +
+            '<div class="ab-act">';
+          if(withUndo) html += '<button type="button" id="abUndo">撤銷呢筆</button><button type="button" id="abEdit">修改</button>';
+          html += '<button type="button" id="abClose">關閉</button></div>';
+          b.innerHTML = html;
+          b.style.display = "";
+          b.scrollIntoView({ block: "start", behavior: "smooth" });
+          $("abClose").addEventListener("click", hideBanner);
+          if(withUndo){
+            $("abUndo").addEventListener("click", function(){
+              if(!lastAuto) { hideBanner(); return; }
+              records = records.filter(function(r){ return r.i !== lastAuto.id; });
+              if(lastAuto.txid) forgetTxid(lastAuto.txid);
+              try{ localStorage.removeItem(LAST_LS); }catch(e){}
+              lastAuto = null;
+              save(); refreshFilterOptions(); renderAll();
+              showBanner("info", "已撤銷嗰筆自動入帳", "紀錄已經刪走，結餘回復原狀。", "", false);
+              showToast("已撤銷自動入帳");
+            });
+            $("abEdit").addEventListener("click", function(){
+              if(lastAuto && typeof openForm === "function") openForm(lastAuto.id);
+            });
+          }
+        }
+
+        /* ---------- 防重複 ---------- */
+        function loadTxids(){
+          try{ var a = JSON.parse(localStorage.getItem(IDS_LS) || "[]"); if(Object.prototype.toString.call(a) === "[object Array]") return a.map(String); }catch(e){}
+          return [];
+        }
+        function seenTxid(id){ return loadTxids().indexOf(String(id)) > -1; }
+        function rememberTxid(id){
+          var a = loadTxids();
+          a.push(String(id));
+          while(a.length > 200) a.shift();
+          try{ localStorage.setItem(IDS_LS, JSON.stringify(a)); }catch(e){}
+        }
+        function forgetTxid(id){
+          var a = loadTxids().filter(function(x){ return x !== String(id); });
+          try{ localStorage.setItem(IDS_LS, JSON.stringify(a)); }catch(e){}
+        }
+
+        /* ---------- 參數解析 ---------- */
+        function pick(p, names){
+          for(var i=0;i<names.length;i++){ var v = p.get(names[i]); if(v != null && String(v).trim() !== "") return String(v).trim(); }
+          return "";
+        }
+        function parseType(raw, note){
+          var v = String(raw || "").toLowerCase();
+          if(v === "1" || v === "income" || v === "in" || v === "收入") return 1;
+          if(v === "2" || v === "transfer" || v === "轉帳") return 2;
+          if(v === "0" || v === "expense" || v === "out" || v === "支出") return 0;
+          var t = String(note || "").toLowerCase();
+          for(var i=0;i<INC_WORDS2.length;i++){ if(t.indexOf(INC_WORDS2[i]) > -1) return 1; }
+          return 0;
+        }
+        function parseDate(raw){
+          var now = new Date();
+          var time = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
+          if(!raw) return todayStr() + " " + time;
+          var m = String(raw).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+          if(!m) return todayStr() + " " + time;
+          var dt = new Date(parseInt(m[1],10), parseInt(m[2],10)-1, parseInt(m[3],10));
+          if(isNaN(dt.getTime()) || dt.getFullYear() !== parseInt(m[1],10) || dt.getMonth() !== parseInt(m[2],10)-1 || dt.getDate() !== parseInt(m[3],10))
+            return todayStr() + " " + time;
+          if(m[4]) time = pad2(parseInt(m[4],10)) + ":" + pad2(parseInt(m[5],10)) + ":" + pad2(m[6] ? parseInt(m[6],10) : 0);
+          return m[1] + "-" + m[2] + "-" + m[3] + " " + time;
+        }
+        function resolveAccount(name){
+          var list = allAccountNames();
+          if(name){
+            if(list.indexOf(name) === -1){ addAccount(name, "資產"); refreshFilterOptions(); }
+            return name;
+          }
+          var def = "";
+          try{ def = (localStorage.getItem(ACC_LS2) || "").trim(); }catch(e){}
+          if(def && allAccountNames().indexOf(def) > -1) return def;
+          for(var i = records.length - 1; i >= 0; i--){ if(records[i].acc) return records[i].acc; }
+          var l2 = allAccountNames();
+          if(l2.length) return l2[0];
+          addAccount("Apple Pay", "資產"); refreshFilterOptions();
+          return "Apple Pay";
+        }
+
+        /* ---------- 主流程：直接入帳，唔經確認 ---------- */
+        function autoAdd(p, opts){
+          opts = opts || {};
+          var amtRaw = pick(p, ["amount", "amt", "price", "value"]).replace(/[^0-9.\-]/g, "");
+          var amt = parseFloat(amtRaw);
+          if(!(amt > 0) || !isFinite(amt)){
+            showBanner("err", "自動入帳失敗：金額唔啱", "網址入面嘅 amount 唔係有效金額（傳入：「" + (pick(p, ["amount","amt","price","value"]) || "冇") + "」），所以冇入到數。檢查下捷徑條 URL 嘅金額變數有冇放啱。", "", false);
+            return false;
+          }
+          var note = pick(p, ["note", "merchant", "name", "desc", "title", "memo"]);
+          var type = parseType(pick(p, ["type", "kind"]), note);
+          var txid = pick(p, ["id", "txid", "ref", "uuid"]);
+          if(txid && seenTxid(txid)){
+            showBanner("info", "呢筆已經入過帳，冇重複入", "交易編號 " + txid + " 之前入過，今次自動跳過。", "", false);
+            return false;
+          }
+          var accName = resolveAccount(pick(p, ["acc", "account", "wallet", "card"]));
+          var cents = Math.round(amt * 100);
+          var dstr = parseDate(pick(p, ["date", "time", "datetime"]));
+          var fp = [cents, type, note, accName, dstr.slice(0,10)].join("|");
+          if(!txid && !opts.fromTest){
+            try{
+              var last = JSON.parse(localStorage.getItem(LAST_LS) || "null");
+              if(last && last.fp === fp && (Date.now() - last.ts) < 90000){
+                showBanner("info", "呢筆啱啱入過，冇重複入", "90 秒內有一筆一模一樣嘅自動入帳（金額、備註、帳戶、日期都相同），今次自動跳過。如果呢筆真係另一單交易，隔一陣再開過條連結，或者手動入帳。", "", false);
+                return false;
+              }
+            }catch(e){}
+          }
+          var cat = pick(p, ["cat", "category"]);
+          var toName = "";
+          if(type === 2){
+            toName = pick(p, ["to", "toacc", "target"]);
+            if(!toName || toName === accName){ type = 0; }
+            else {
+              if(allAccountNames().indexOf(toName) === -1){ addAccount(toName, "資產"); refreshFilterOptions(); }
+              cat = "轉帳";
+            }
+          }
+          if(type !== 2){
+            if(!cat) cat = guessCat2(note, type);
+            if(cat.length > 30) cat = cat.slice(0, 30);
+          }
+          if(!note) note = cat;
+          maxId++;
+          var rec = { i: maxId, d: dstr, c: cat, a: cents, t: type, acc: accName, n: note, to: toName };
+          records.push(rec);
+          if(txid) rememberTxid(txid);
+          try{ localStorage.setItem(LAST_LS, JSON.stringify({ fp: fp, ts: Date.now() })); }catch(e){}
+          lastAuto = { id: rec.i, txid: txid };
+          viewAnchor = dstr.slice(0, 10);
+          viewMonth = dstr.slice(0, 7);
+          save(); refreshFilterOptions(); renderAll();
+          var warn = "";
+          var curParam = pick(p, ["cur", "currency"]).toUpperCase();
+          if(curParam && curParam !== CUR.code) warn = "留意：捷徑傳嚟嘅貨幣係 " + curParam + "，但金額已按你而家嘅記帳貨幣 " + CUR.code + " 入帳，冇做匯率換算。";
+          var typeTxt = type === 1 ? "收入" : (type === 2 ? "轉帳" : "支出");
+          var detail = typeTxt + " · " + cat + " · " + fmtMoney(cents) + " · " + accName + (toName ? " → " + toName : "") + " · " + note + " · " + dstr.slice(0, 10);
+          showBanner("ok", opts.fromTest ? "測試成功：已自動入帳（唔使撳確認）" : "已自動入帳（捷徑）", detail, warn, true);
+          showToast("已自動入帳：" + fmtMoney(cents) + " · " + note);
+          return true;
+        }
+
+        function clearUrlParams(){
+          try{
+            if(window.history && window.history.replaceState){
+              window.history.replaceState(null, "", window.location.pathname);
+            }
+          }catch(e){}
+        }
+
+        /* ---------- 一開頁就檢查網址參數 ---------- */
+        function checkUrl(){
+          var p = null;
+          try{ p = new URLSearchParams(window.location.search || ""); }catch(e){}
+          var has = p && (p.get("amount") != null || p.get("amt") != null || p.get("add") != null);
+          if(!has && window.location.hash && window.location.hash.indexOf("=") > -1){
+            try{ p = new URLSearchParams(window.location.hash.replace(/^#\??/, "")); }catch(e){}
+            has = p && (p.get("amount") != null || p.get("amt") != null || p.get("add") != null);
+          }
+          if(!has) return;
+          autoAdd(p, {});
+          clearUrlParams();
+        }
+
+        /* ---------- 設定面板：預設帳戶 + 參數模板 ---------- */
+        function buildTemplate(){
+          var sel = $("scAccSel");
+          var def = sel ? sel.value : "";
+          var t = "?add=1&amount=【金額】&note=【商家名稱】";
+          if(def) t += "&acc=" + def;
+          t += "&id=【交易日期時間】";
+          var box = $("scTemplate");
+          if(box) box.value = t;
+        }
+        function initPanel(){
+          var sel = $("scAccSel");
+          if(sel){
+            var def = "";
+            try{ def = (localStorage.getItem(ACC_LS2) || "").trim(); }catch(e){}
+            var opts = '<option value="">（冇指定：用最近入帳嗰個帳戶）</option>';
+            allAccountNames().forEach(function(a){
+              opts += '<option value="' + esc(a) + '"' + (a === def ? " selected" : "") + ">" + esc(a) + "</option>";
+            });
+            sel.innerHTML = opts;
+            sel.addEventListener("change", function(){
+              try{ localStorage.setItem(ACC_LS2, sel.value); }catch(e){}
+              buildTemplate();
+              showToast(sel.value ? "捷徑預設帳戶已設做：" + sel.value : "捷徑預設帳戶已清除");
+            });
+          }
+          buildTemplate();
+          var btnCopy = $("btnScCopy");
+          if(btnCopy) btnCopy.addEventListener("click", function(){
+            var box = $("scTemplate");
+            var msg = $("scMsg");
+            function done(){
+              if(msg){ msg.textContent = "已複製參數。喺捷徑「打開 URL」嗰格，前面貼你網站條網址，後面接住呢段就得；記得將【】入面換做交易變數。"; msg.className = "io-msg ok"; }
+              showToast("已複製捷徑參數");
+            }
+            function fallback(){
+              if(!box) return;
+              box.select();
+              try{ document.execCommand("copy"); done(); }
+              catch(e){ if(msg){ msg.textContent = "複製失敗，請長按上面嗰段參數自己複製。"; msg.className = "io-msg err"; } }
+            }
+            if(navigator.clipboard && navigator.clipboard.writeText && box){
+              navigator.clipboard.writeText(box.value).then(done, fallback);
+            } else fallback();
+          });
+          var btnTest = $("btnScTest");
+          if(btnTest) btnTest.addEventListener("click", function(){
+            var p = new URLSearchParams();
+            p.set("amount", "1");
+            p.set("note", "捷徑測試");
+            p.set("cat", "日常");
+            var selAcc = $("scAccSel");
+            if(selAcc && selAcc.value) p.set("acc", selAcc.value);
+            autoAdd(p, { fromTest: true });
+            var bookTab = document.querySelector('.tabbar .tab[data-view="view-book"]');
+            if(bookTab) bookTab.click();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        }
+
+        initPanel();
+        checkUrl();
       })();
     </script>
   </body>
