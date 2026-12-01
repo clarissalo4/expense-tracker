@@ -703,7 +703,7 @@
       <section class="panel sc-home" aria-label="捷徑自動入帳快速設定">
         <div class="sc-home-main">
           <h2>捷徑自動入帳</h2>
-          <p class="hint">iPhone 付款即入帳，唔使再開 App 慢慢打。最快：撳「下載捷徑檔案」直接加入預製捷徑，再去「捷徑」App 嘅自動化分頁新增一個「交易」自動化，加一個「執行捷徑」動作揀返呢個捷徑就得。或者撳藍色掣複製網址，自己貼落「打開 URL」。</p>
+          <p class="hint">iPhone 付款即入帳，唔使再開 App 慢慢打。最快：撳「下載捷徑檔案」直接加入預製捷徑，再開「捷徑」App 撳「＋」，喺新捷徑頁撳「編輯」→「Automation」→ 揀「Wallet」，加「執行捷徑」揀返呢個捷徑、Input 設做 Transaction 就得。或者撳藍色掣複製網址，自己貼落「打開 URL」。</p>
         </div>
         <div class="sc-home-act">
           <button type="button" class="primary" id="btnScQuick"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>一鍵複製網址＋開捷徑 App</button>
@@ -871,14 +871,14 @@
               <button type="button" id="btnScTest">試入一筆 HK$1 測試</button>
             </div>
             <div class="io-msg" id="scMsg" role="status"></div>
-            <p class="hint" style="margin-top:12px"><strong style="color:var(--ink)">iPhone 設定（iOS 17 或以上）：</strong></p>
+            <p class="hint" style="margin-top:12px"><strong style="color:var(--ink)">iPhone 設定（iOS 27 流程）：</strong></p>
             <ol class="sc-steps">
-              <li>第一頁撳「一鍵複製網址＋開捷徑 App」：會即刻複製成條捷徑網址（預設用而家呢頁嘅網址），再直接跳去「捷徑」App 嘅自動化分頁。</li>
-              <li>喺自動化分頁撳「＋」新增自動化。</li>
-              <li>揀「交易」（Wallet），揀你用開嗰張卡，執行方式揀「立即執行」，唔好揀「執行前詢問」。</li>
-              <li>撳「新增空白自動化」，加入「打開 URL」動作。</li>
-              <li>URL 嗰格先貼上你記帳網站條網址，再接住上面複製嗰段參數；將【金額】換做交易變數嘅「金額」、【商家名稱】換做「名稱」、【交易日期時間】換做交易日期時間（格式 yyyyMMddHHmmss）。</li>
-              <li>撳「完成」。之後你用嗰張卡感應付款，捷徑會自動開網站直接入帳。</li>
+              <li>先喺第一頁撳「下載捷徑檔案」，將預製捷徑加入「捷徑」App；或者撳第一頁藍色掣複製網址，自己整一個只有「打開 URL」動作嘅捷徑都得。</li>
+              <li>開「捷徑」App，撳「＋」，會去到新捷徑嗰頁。</li>
+              <li>喺新捷徑嗰頁撳右上角「編輯」。</li>
+              <li>撳「Automation」，再揀「Wallet」做觸發。</li>
+              <li>加入「執行捷徑」動作，揀返頭先下載嗰個捷徑（用複製網址嗰套就揀你自己整嗰個），將 Input 設做 Transaction。</li>
+              <li>撳「完成」。之後你用 Apple Pay 付款，捷徑會自動開網站直接入帳。</li>
             </ol>
             <p class="hint" style="margin-top:10px">限制：只捉到設定之後嘅交易，舊紀錄補唔返；感應付款最穩，App 內或者網上付款未必每次觸發到。金額會按你而家嘅記帳貨幣入帳，唔做匯率換算；入錯咗隨時喺通知撳「撤銷」，或者喺紀錄度撳「修改」改返。</p>
           </section>
@@ -4131,7 +4131,7 @@ initAi();
             if(bookTab) bookTab.click();
             window.scrollTo({ top: 0, behavior: "smooth" });
           });
-          /* 第一頁一鍵掣：第一次撳就即刻複製成條捷徑網址（預設用而家呢頁網址＋參數模板）→ 直入捷徑 App 自動化分頁 */
+          /* 第一頁一鍵掣：第一次撳就即刻複製成條捷徑網址（預設用而家呢頁網址＋參數模板）→ 開捷徑 App */
           var btnQuick = $("btnScQuick");
           if(btnQuick) btnQuick.addEventListener("click", function(){
             buildTemplate();
@@ -4144,9 +4144,9 @@ initAi();
             }
             var full = base + tpl;
             function openApp(){
-              showToast("已複製捷徑網址，而家去自動化分頁：撳「＋」新增「交易」自動化，貼落「打開 URL」就得");
+              showToast("已複製捷徑網址，捷徑 App 已開啟：撳「＋」開新捷徑頁，再撳「編輯」→「Automation」→ 揀「Wallet」，加「打開 URL」貼上網址就得");
               var a = document.createElement("a");
-              a.href = "shortcuts://automation";
+              a.href = "shortcuts://";
               a.style.display = "none";
               document.body.appendChild(a);
               a.click();
