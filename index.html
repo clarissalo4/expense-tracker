@@ -637,12 +637,10 @@
       .sc-home h2{ font-size:19px; font-weight:700; letter-spacing:-.015em; margin-bottom:4px; }
       .sc-home .hint{ margin:0; }
       .sc-home .sc-home-act{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-      .sc-home #btnScQuick{ padding:11px 22px; font-size:15px; display:inline-flex; align-items:center; gap:8px; }
       .sc-home #btnScSteps{ position:absolute; top:10px; right:12px; background:transparent; color:var(--accent); padding:7px 10px; font-size:13.5px; }
       .sc-home a.sc-dl{ display:inline-flex; align-items:center; gap:8px; padding:11px 20px; font-size:15px; font-weight:600; border-radius:980px; background:var(--surface2); color:var(--ink); border:1px solid transparent; text-decoration:none; }
       .sc-home a.sc-dl:hover{ filter:brightness(1.05); }
       @media (max-width:640px){ .sc-home a.sc-dl{ flex:1; justify-content:center; } }
-      @media (max-width:640px){ .sc-home #btnScQuick{ flex:1; justify-content:center; } }
     </style>
   </head>
   <body>
@@ -712,10 +710,9 @@
         <button type="button" id="btnScSteps">睇詳細設定步驟</button>
         <div class="sc-home-main">
           <h2>捷徑自動入帳</h2>
-          <p class="hint">iPhone 付款即入帳，唔使再開 App 慢慢打。最快：撳「一鍵取得預製捷徑」加入預製捷徑「自動記帳」。或者撳藍色掣複製網址，自己貼落「打開 URL」。</p>
+          <p class="hint">iPhone 付款即入帳，唔使再開 App 慢慢打。最快：撳「一鍵取得預製捷徑」加入預製捷徑「自動記帳」。</p>
         </div>
         <div class="sc-home-act">
-          <button type="button" class="primary" id="btnScQuick"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>一鍵複製網址＋開捷徑 App</button>
           <a class="sc-dl" href="https://www.icloud.com/shortcuts/937f2176b9da4bd0ad6353cd98288552" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>一鍵取得預製捷徑「自動記帳」</a>
           <p class="hint sc-get-note">攞到捷徑唔係即插即用，仲要加返觸發：開返個捷徑 → 編輯 → Automation → 揀銀包（When I tap a Wallet Card or Pass）→ 儲存，之後俾錢先會自動入帳。</p>
         </div>
@@ -4110,7 +4107,7 @@ initAi();
               }
               try{ localStorage.setItem(BASE_LS, v); }catch(e){}
               baseInput.value = v;
-              if(msg){ msg.textContent = "已儲存網站網址。第一頁撳「一鍵複製網址＋開捷徑 App」就會複製成條捷徑網址。"; msg.className = "io-msg ok"; }
+              if(msg){ msg.textContent = "已儲存網站網址。「複製參數」複製嗰段參數會接喺呢個網址後面。"; msg.className = "io-msg ok"; }
               showToast("已儲存網站網址");
             });
           }
@@ -4145,44 +4142,6 @@ initAi();
             var bookTab = document.querySelector('.tabbar .tab[data-view="view-book"]');
             if(bookTab) bookTab.click();
             window.scrollTo({ top: 0, behavior: "smooth" });
-          });
-          /* 第一頁一鍵掣：第一次撳就即刻複製成條捷徑網址（預設用而家呢頁網址＋參數模板）→ 開捷徑 App */
-          var btnQuick = $("btnScQuick");
-          if(btnQuick) btnQuick.addEventListener("click", function(){
-            buildTemplate();
-            var tplBox = $("scTemplate");
-            var tpl = tplBox ? tplBox.value : "?add=1&amount=【金額】&note=【商家名稱】&id=【交易日期時間】";
-            var base = getBase();
-            if(!base){
-              showToast("攞唔到呢頁網址，請重新整理再試");
-              return;
-            }
-            var full = base + tpl;
-            function openApp(){
-              showToast("已複製捷徑網址，捷徑 App 已開啟：撳「＋」開新捷徑頁，再撳「編輯」→「Automation」→ 揀「Wallet」，加「打開 URL」貼上網址就得");
-              var a = document.createElement("a");
-              a.href = "shortcuts://";
-              a.style.display = "none";
-              document.body.appendChild(a);
-              a.click();
-              setTimeout(function(){ a.remove(); }, 600);
-            }
-            function fallbackCopy(){
-              var ta = document.createElement("textarea");
-              ta.value = full;
-              ta.setAttribute("readonly", "");
-              ta.style.position = "fixed"; ta.style.opacity = "0";
-              document.body.appendChild(ta);
-              ta.select();
-              var ok = false;
-              try{ ok = document.execCommand("copy"); }catch(e){}
-              ta.remove();
-              if(ok) openApp();
-              else showToast("複製失敗：去「更多 → 捷徑自動入帳」長按參數自己複製");
-            }
-            if(navigator.clipboard && navigator.clipboard.writeText){
-              navigator.clipboard.writeText(full).then(function(){ setTimeout(openApp, 350); }, function(){ fallbackCopy(); });
-            } else fallbackCopy();
           });
           var btnSteps = $("btnScSteps");
           if(btnSteps) btnSteps.addEventListener("click", function(){
