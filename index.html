@@ -620,6 +620,11 @@
       .sc-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
       .sc-actions button{ background:var(--surface2); padding:9px 18px; }
       .sc-actions .primary{ padding:9px 20px; }
+      .sc-get{ display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; margin-top:14px; }
+      .sc-get a{ display:inline-flex; align-items:center; gap:8px; padding:11px 20px; font-size:15px; font-weight:600; border-radius:980px; background:var(--accent); color:#fff; border:1px solid transparent; text-decoration:none; }
+      .sc-get a:hover{ filter:brightness(1.08); }
+      .sc-get .hint{ margin:0; flex:1 1 240px; }
+      .sc-home .sc-get-note{ flex:1 1 100%; margin:0; }
       .sc-gallery{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px 12px; margin-top:12px; }
       .sc-gallery figure{ margin:0; }
       .sc-gallery img{ width:100%; height:auto; display:block; border-radius:14px; border:1px solid var(--line); background:var(--surface2); }
@@ -707,11 +712,12 @@
         <button type="button" id="btnScSteps">睇詳細設定步驟</button>
         <div class="sc-home-main">
           <h2>捷徑自動入帳</h2>
-          <p class="hint">iPhone 付款即入帳，唔使再開 App 慢慢打。最快：撳「下載捷徑檔案」直接加入預製捷徑，再開「捷徑」App 撳「＋」，喺新捷徑頁撳「編輯」→「Automation」→ 揀「Wallet」，加「執行捷徑」揀返呢個捷徑、Input 設做 Transaction 就得。或者撳藍色掣複製網址，自己貼落「打開 URL」。</p>
+          <p class="hint">iPhone 付款即入帳，唔使再開 App 慢慢打。最快：撳「一鍵取得預製捷徑」加入預製捷徑「自動記帳」。或者撳藍色掣複製網址，自己貼落「打開 URL」。</p>
         </div>
         <div class="sc-home-act">
           <button type="button" class="primary" id="btnScQuick"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>一鍵複製網址＋開捷徑 App</button>
-          <a class="sc-dl" href="data:application/octet-stream;base64,YnBsaXN0MDDdAQIDBAUGBwgJCgsMDQ4PZWZnaG1ugYKDhIVfEBVXRlF1aWNrQWN0aW9uU3VyZmFjZXNfEBFXRldvcmtmbG93QWN0aW9uc18QF1dGV29ya2Zsb3dDbGllbnRWZXJzaW9uXxAbV0ZXb3JrZmxvd0hhc091dHB1dEZhbGxiYWNrXxAjV0ZXb3JrZmxvd0hhc1Nob3J0Y3V0SW5wdXRWYXJpYWJsZXNeV0ZXb3JrZmxvd0ljb25fEBlXRldvcmtmbG93SW1wb3J0UXVlc3Rpb25zXxAhV0ZXb3JrZmxvd0lucHV0Q29udGVudEl0ZW1DbGFzc2VzXxAeV0ZXb3JrZmxvd01pbmltdW1DbGllbnRWZXJzaW9uXxAkV0ZXb3JrZmxvd01pbmltdW1DbGllbnRWZXJzaW9uU3RyaW5nXldGV29ya2Zsb3dOYW1lXxAiV0ZXb3JrZmxvd091dHB1dENvbnRlbnRJdGVtQ2xhc3Nlc18QD1dGV29ya2Zsb3dUeXBlc6CnECwzPkJYYtIREhMUXxAaV0ZXb3JrZmxvd0FjdGlvbklkZW50aWZpZXJfEBpXRldvcmtmbG93QWN0aW9uUGFyYW1ldGVyc18QG2lzLndvcmtmbG93LmFjdGlvbnMuZ2V0dGV4dNMVFhcYGRpfEBBDdXN0b21PdXRwdXROYW1lVFVVSURfEBBXRlRleHRBY3Rpb25UZXh0WE1lcmNoYW50XxAkMzk5NkE5RUEtM0UwMy00NDZELUEwMTMtNjg1NDE0Nzg1QkE00hscHStVVmFsdWVfEBNXRlNlcmlhbGl6YXRpb25UeXBl0h4fICpfEBJhdHRhY2htZW50c0J5UmFuZ2VWc3RyaW5n0SEiVnswLCAxfdIjJCUpXxAPQWdncmFuZGl6ZW1lbnRzVFR5cGWhJtInJBgoXFByb3BlcnR5TmFtZV8QIFdGUHJvcGVydHlWYXJpYWJsZUFnZ3JhbmRpemVtZW50XkV4dGVuc2lvbklucHV0Yf/8XxARV0ZUZXh0VG9rZW5TdHJpbmfSERItLl8QHWlzLndvcmtmbG93LmFjdGlvbnMudXJsZW5jb2Rl0xUWLzAxMlxXRkVuY29kZU1vZGVfEBBFbmNvZGVkIE1lcmNoYW50XxAkMzkwNkE2ODctNEI1Ni00REU1LUFGMDktQkYyOUVCREVFRjVEVkVuY29kZdIREhM00xUWFzU2N18QEFRyYW5zYWN0aW9uIERhdGVfECRGRDgwNzE3Qi03OUQ3LTQxMUQtOERERS1ENDBBQkJDRTIzQTnSGxw4K9IeHzkq0SE60iMkOymhPNInJD0oVERhdGXSERItP9MVFi9AQTJcRW5jb2RlZCBEYXRlXxAkRjBBNDYyRkYtQ0Q1NS00QzZELTk2NDAtMTRDNEM0MzQwRDNG0hESE0PTFRYXREVGWlJlY29yZCBVUkxfECQ1MkI0MjE5MS1BRTFCLTQ5MTAtODM2NS04ODBBMUFENTEwMzDSGxxHK9IeH0hX00lKS0xQVVd7NjAsIDF9V3s2NywgMX1XezcyLCAxfdIjJE0poU7SJyRPKFZBbW91bnTUI1FSJFMwMVRaT3V0cHV0TmFtZVpPdXRwdXRVVUlEoFxBY3Rpb25PdXRwdXTUI1FSJFZAQVSgbxBJAGgAdAB0AHAAcwA6AC8ALwBjAGwAYQByAGkAcwBzAGEAbABvADQALgBnAGkAdABoAHUAYgAuAGkAbwAvAGUAeABwAGUAbgBzAGUALQB0AHIAYQBjAGsAZQByAC8APwBhAGQAZAA9ADEAJgBhAG0AbwB1AG4AdAA9//wAJgBuAG8AdABlAD3//AAmAGkAZAA9//zSERJZWl8QF2lzLndvcmtmbG93LmFjdGlvbnMudXJs0hZbXF1eV0ZVUkxBY3Rpb25VUkxfECQ5QTcwMDAxOC0xNUMzLTQ1NjQtQjYyOC04OTlCOUNBRTVBNDfSGxxeK9IeH18q0SFg1CNRUiRhREVUoNIREmNkXxAbaXMud29ya2Zsb3cuYWN0aW9ucy5vcGVudXJs0FQxMjAwCAnSaWprbF8QGVdGV29ya2Zsb3dJY29uR2x5cGhOdW1iZXJfEBhXRldvcmtmbG93SWNvblN0YXJ0Q29sb3IR8AASG5r3/6CvEBJvcHFyc3R1dnd4eXp7fH1+f4BfEBBXRkFwcENvbnRlbnRJdGVtXxAYV0ZBcHBTdG9yZUFwcENvbnRlbnRJdGVtXxAUV0ZBcnRpY2xlQ29udGVudEl0ZW1fEBRXRkNvbnRhY3RDb250ZW50SXRlbV8QEVdGRGF0ZUNvbnRlbnRJdGVtXxAZV0ZFbWFpbEFkZHJlc3NDb250ZW50SXRlbV8QGFdGR2VuZXJpY0ZpbGVDb250ZW50SXRlbV8QEldGSW1hZ2VDb250ZW50SXRlbV8QGldGaVR1bmVzUHJvZHVjdENvbnRlbnRJdGVtXxAVV0ZMb2NhdGlvbkNvbnRlbnRJdGVtXxAXV0ZEQ01hcHNMaW5rQ29udGVudEl0ZW1fEBRXRkFWQXNzZXRDb250ZW50SXRlbV8QEFdGUERGQ29udGVudEl0ZW1fEBhXRlBob25lTnVtYmVyQ29udGVudEl0ZW1fEBVXRlJpY2hUZXh0Q29udGVudEl0ZW1fEBpXRlNhZmFyaVdlYlBhZ2VDb250ZW50SXRlbV8QE1dGU3RyaW5nQ29udGVudEl0ZW1fEBBXRlVSTENvbnRlbnRJdGVtEQOEUzkwMGaKGF4zgepS1VFlXjOgooaHWE5DV2lkZ2V0WFdhdGNoS2l0AAgAIwA7AE8AaQCHAK0AvADYAPwBHQFEAVMBeAGKAYsBkwGYAbUB0gHwAfcCCgIPAiICKwJSAlcCXQJzAngCjQKUApcCngKjArUCugK8AsECzgLxAwADAwMXAxwDPANDA1ADYwOKA5EDlgOdA7AD1wPcA+ED5APpA+sD8AP1A/oEAQQOBDUEOgRBBEwEcwR4BH0EhASMBJQEnAShBKMEqASvBLgEwwTOBM8E3ATlBOYFewWABZoFnwWuBdUF2gXfBeIF6wXsBfEGDwYQBhUGFgYXBhwGOAZTBlYGWwZcBnEGhAafBrYGzQbhBv0HGActB0oHYgd8B5MHpgfBB9kH9ggMCB8IIggmCDMINAg3CEAAAAAAAAACAQAAAAAAAACIAAAAAAAAAAAAAAAAAAAISQ==" download="expense-tracker-auto-record.shortcut"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>下載捷徑檔案</a>
+          <a class="sc-dl" href="https://www.icloud.com/shortcuts/937f2176b9da4bd0ad6353cd98288552" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>一鍵取得預製捷徑「自動記帳」</a>
+          <p class="hint sc-get-note">撳落去會開捷徑 App 問你加入；加入之後去「編輯」→「Automation」加返銀包觸發，先會喺俾錢嗰陣自動入帳。</p>
         </div>
       </section>
     </div>
@@ -849,6 +855,10 @@
       <section class="panel reveal" id="scPanel" aria-label="捷徑自動入帳">
             <h2>捷徑自動入帳（付款即入帳）</h2>
             <p class="hint">俾 iOS 捷徑用：付款嗰陣捷徑自動開呢個網站，並喺網址後面帶住金額同商家資料，網站一開就<strong style="color:var(--ink)">即刻入帳，唔使再撳確認</strong>。入完帳頂部會出通知，撳「撤銷」可以即刻拎返走，撳「修改」可以改返啱。同一筆重複開嚟都唔會入兩次（靠下面嘅 <code>id</code> 同埋入完自動清走網址參數）。</p>
+            <div class="sc-get">
+              <a href="https://www.icloud.com/shortcuts/937f2176b9da4bd0ad6353cd98288552" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>一鍵取得預製捷徑「自動記帳」</a>
+              <p class="hint">撳落去會開捷徑 App 問你加入；加入之後去「編輯」→「Automation」加返銀包觸發，先會喺俾錢嗰陣自動入帳。唔想用預製捷徑，亦可以跟下面嘅參數同圖解自己砌。</p>
+            </div>
             <table class="sc-table" aria-label="URL 參數說明">
               <tr><th><code>amount</code>（必填）</th><td>金額，例如 <code>50</code> 或 <code>12.50</code></td></tr>
               <tr><th><code>note</code></th><td>商家名／備註，例如 <code>漢堡</code>；冇填類別嗰陣會用佢嚟估類別</td></tr>
