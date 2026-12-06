@@ -304,6 +304,14 @@
       .wrow .wc{ color:var(--muted); font-size:12px; margin-top:1px; }
       .wrow .wv{ font-weight:700; font-variant-numeric:tabular-nums; font-size:16.5px; letter-spacing:-.01em; white-space:nowrap; }
       .wrow .wv.neg{ color:var(--red); }
+      .wrow-r{ display:flex; align-items:center; gap:10px; flex:none; }
+      .wbal-btn{ padding:5px 13px; font-size:12.5px; background:var(--surface2); flex:none; white-space:nowrap; }
+      /* ===== 修改結餘彈窗 ===== */
+      .bal-cur{ background:var(--surface2); border-radius:16px; padding:14px 16px; margin-bottom:16px; }
+      .bal-cur .k{ font-size:12.5px; color:var(--muted); font-weight:500; }
+      .bal-cur .v{ font-size:25px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.02em; margin-top:2px; }
+      .bal-cur .v.neg{ color:var(--red); }
+      .bal-cur .b{ font-size:12.5px; color:var(--muted); margin-top:4px; font-variant-numeric:tabular-nums; }
       .wallet-hint{ padding:4px 6px 0; }
       .wadj-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
       .wadj-row:last-child{ border-bottom:none; }
@@ -326,6 +334,7 @@
         .rec .amt{ font-size:13.5px; }
         .day-group, #listHost{ min-width:0; }
         .wrow{ padding:13px 16px; } .wgroup-head{ padding:12px 16px; }
+        .wrow-r{ gap:8px; } .wbal-btn{ padding:4px 10px; font-size:12px; }
         .net-card{ padding:20px; }
       }
     </style>
@@ -1023,6 +1032,31 @@
       </div>
     </div>
 
+    <div class="overlay" id="balOverlay" inert>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="balTitle">
+        <h2 id="balTitle">修改結餘</h2>
+        <div class="bal-cur">
+          <div class="k">而家計出嚟嘅結餘</div>
+          <div class="v" id="balCurrent">—</div>
+          <div class="b" id="balBreak"></div>
+        </div>
+        <form id="balForm" novalidate>
+          <div class="f-grid">
+            <div class="full">
+              <label class="fl" for="balInput" id="balInputLabel">正確結餘</label>
+              <input class="amt-input" id="balInput" type="number" inputmode="decimal" step="0.01" placeholder="0.00" required />
+            </div>
+          </div>
+          <p class="hint" style="margin-top:10px">儲存唔會改任何紀錄，只會更新下面嘅「期初結餘調整」；之後再入新紀錄，結餘會繼續啱。信用卡欠款就入負數（例如 −1000）。</p>
+          <div class="form-err" id="balErr"></div>
+          <div class="actions">
+            <button type="button" id="btnBalCancel">取消</button>
+            <button type="submit" class="primary">儲存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script>
       "use strict";
       /* ===== 預載資料：出貨版本唔預載任何個人紀錄（空白帳本） =====
@@ -1525,6 +1559,49 @@
         var adj = loadWalletAdj();
         return base + (typeof adj[name]==="number" ? adj[name] : 0);
       }
+      /* ===== 直接修改結餘：唔改任何紀錄，將差額寫入期初結餘調整
+         新調整值 = 輸入嘅正確結餘 − 嗰個帳戶全部紀錄合計，存返同一個 localStorage 調整設定，
+         之後再有新紀錄入帳，結餘會繼續啱；資產／負債帳戶同負數結餘都照用同一條公式。 ===== */
+      var balEditName = null;
+      function signedMoney(cents){ return (cents<0 ? "−" : "") + fmtMoney(cents); }
+      function openBalEdit(name){
+        balEditName = name;
+        var map = accountBalances();
+        var recSum = map[name] ? map[name].bal : 0;
+        var adj = loadWalletAdj();
+        var adjV = typeof adj[name]==="number" ? adj[name] : 0;
+        var cur = recSum + adjV;
+        $("balTitle").textContent = "修改結餘：" + name;
+        var curEl = $("balCurrent");
+        curEl.textContent = signedMoney(cur);
+        curEl.className = "v" + (cur<0 ? " neg" : "");
+        $("balBreak").textContent = "紀錄合計 " + signedMoney(recSum) + " ＋ 期初調整 " + signedMoney(adjV);
+        $("balInputLabel").textContent = "正確結餘（" + CUR.code + "）";
+        $("balInput").value = (cur/100).toFixed(2);
+        $("balErr").textContent = "";
+        $("balOverlay").removeAttribute("inert");
+        $("balOverlay").classList.add("open");
+        setTimeout(function(){ $("balInput").focus(); $("balInput").select(); }, 60);
+      }
+      function closeBalEdit(){ $("balOverlay").classList.remove("open"); $("balOverlay").setAttribute("inert",""); balEditName = null; }
+      function submitBalEdit(ev){
+        ev.preventDefault();
+        if(!balEditName) return;
+        var raw = $("balInput").value.trim();
+        var target = parseFloat(raw);
+        if(raw==="" || isNaN(target)){ $("balErr").textContent = "請輸入正確嘅結餘金額（可以係負數）。"; return; }
+        var targetC = Math.round(target*100);
+        var map = accountBalances();
+        var recSum = map[balEditName] ? map[balEditName].bal : 0;
+        var adj = loadWalletAdj();
+        var newAdj = targetC - recSum;
+        if(newAdj===0) delete adj[balEditName]; else adj[balEditName] = newAdj;
+        saveWalletAdj(adj);
+        var name = balEditName;
+        closeBalEdit();
+        renderWallet();
+        showToast("「" + name + "」結餘已更新做 " + signedMoney(targetC));
+      }
       function renderWalletAdj(){
         var host = $("walletAdjHost"); if(!host) return;
         var adj = loadWalletAdj();
@@ -1608,7 +1685,8 @@
             var bal = walletBalance(name, map);
             var n = map[name] ? map[name].n : 0;
             out += '<div class="wrow"><div><div class="wn">' + esc(name) + '</div><div class="wc">' + n + ' 筆紀錄</div></div>' +
-              '<div class="wv' + (bal<0 ? " neg" : "") + '">' + (bal<0 ? "−" : "") + fmtMoney(bal) + "</div></div>";
+              '<div class="wrow-r"><div class="wv' + (bal<0 ? " neg" : "") + '">' + (bal<0 ? "−" : "") + fmtMoney(bal) + '</div>' +
+              '<button type="button" class="wbal-btn" data-wbaledit="' + esc(name) + '" aria-label="修改「' + esc(name) + '」結餘">修改結餘</button></div></div>';
           });
           out += "</section>";
         });
@@ -1616,6 +1694,12 @@
           out = '<section class="panel" style="box-shadow:none;border:1px dashed var(--line);margin-bottom:14px"><p class="hint" style="font-size:14px">未有任何帳戶。喺下面「管理帳戶」加返你自己用開嘅銀行、現金或者信用卡，呢度就會顯示返各自嘅結餘。</p></section>';
         }
         host.innerHTML = out;
+        var balBtns = host.querySelectorAll("[data-wbaledit]");
+        for(var bi=0; bi<balBtns.length; bi++){
+          (function(btn){
+            btn.addEventListener("click", function(){ openBalEdit(btn.getAttribute("data-wbaledit")); });
+          })(balBtns[bi]);
+        }
         var net = totalAssets - totalLiab;
         var nw = $("netWorth");
         if(nw){ nw.textContent = (net<0 ? "−" : "") + fmtMoney(net); nw.style.color = net<0 ? "var(--red)" : ""; }
@@ -1902,6 +1986,10 @@
         $("overlay").addEventListener("click", function(e){ if(e.target===this) closeForm(); });
         document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeForm(); });
         $("recForm").addEventListener("submit", submitForm);
+        $("balForm").addEventListener("submit", submitBalEdit);
+        $("btnBalCancel").addEventListener("click", closeBalEdit);
+        $("balOverlay").addEventListener("click", function(e){ if(e.target===this) closeBalEdit(); });
+        document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeBalEdit(); });
         var segBtns = $("segType").querySelectorAll("button");
         for(var k=0;k<segBtns.length;k++){
           (function(btn){ btn.addEventListener("click", function(){ setFormType(parseInt(btn.getAttribute("data-t"),10)); }); })(segBtns[k]);
